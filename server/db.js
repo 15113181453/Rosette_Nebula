@@ -71,10 +71,16 @@ function initTables() {
       bg_music TEXT DEFAULT '',
       total_steps INTEGER DEFAULT 5,
       final_message TEXT DEFAULT '感谢你陪我走过这段旅程',
+      nebula_rotation_x REAL DEFAULT 0,
+      nebula_rotation_y REAL DEFAULT 0,
+      nebula_rotation_z REAL DEFAULT 0,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )
   `);
+
+  // 数据库迁移：检查并添加新列（兼容旧数据库）
+  migrateDatabase();
 
   // memories 表：存储回忆数据
   db.run(`
@@ -100,14 +106,41 @@ function initTables() {
 
   if (count === 0) {
     db.run(`
-      INSERT INTO settings (id, title, bg_music, total_steps, final_message)
-      VALUES (1, '我们的回忆', '', 5, '感谢你陪我走过这段旅程')
+      INSERT INTO settings (id, title, bg_music, total_steps, final_message, nebula_rotation_x, nebula_rotation_y, nebula_rotation_z)
+      VALUES (1, '我们的回忆', '', 5, '感谢你陪我走过这段旅程', 0, 0, 0)
     `);
   }
 
   // 保存到文件
   saveDatabase();
   console.log('[DB] 数据库表结构初始化完成');
+}
+
+/**
+ * 数据库迁移：检查并添加缺失的列
+ */
+function migrateDatabase() {
+  // 获取 settings 表的列信息
+  const tableInfo = db.exec('PRAGMA table_info(settings)');
+  if (!tableInfo || tableInfo.length === 0) return;
+
+  const columns = tableInfo[0].values.map(row => row[1]); // 列名在索引 1
+
+  // 需要添加的新列
+  const newColumns = [
+    { name: 'nebula_rotation_x', type: 'REAL', default: 0 },
+    { name: 'nebula_rotation_y', type: 'REAL', default: 0 },
+    { name: 'nebula_rotation_z', type: 'REAL', default: 0 },
+    { name: 'explosion_distance', type: 'REAL', default: 50 }
+  ];
+
+  // 检查并添加缺失的列
+  for (const col of newColumns) {
+    if (!columns.includes(col.name)) {
+      console.log(`[DB] 迁移：添加列 ${col.name}`);
+      db.run(`ALTER TABLE settings ADD COLUMN ${col.name} ${col.type} DEFAULT ${col.default}`);
+    }
+  }
 }
 
 /**
@@ -149,13 +182,27 @@ function getSettings() {
  * @param {Object} settings - 设置对象
  */
 function updateSettings(settings) {
-  const { title, bg_music, total_steps, final_message } = settings;
+  const {
+    title,
+    bg_music,
+    total_steps,
+    final_message,
+    nebula_rotation_x,
+    nebula_rotation_y,
+    nebula_rotation_z,
+    explosion_distance
+  } = settings;
 
   db.run(`
     UPDATE settings
-    SET title = ?, bg_music = ?, total_steps = ?, final_message = ?, updated_at = CURRENT_TIMESTAMP
+    SET title = ?, bg_music = ?, total_steps = ?, final_message = ?,
+        nebula_rotation_x = ?, nebula_rotation_y = ?, nebula_rotation_z = ?,
+        explosion_distance = ?,
+        updated_at = CURRENT_TIMESTAMP
     WHERE id = 1
-  `, [title, bg_music, total_steps, final_message]);
+  `, [title, bg_music, total_steps, final_message,
+      nebula_rotation_x ?? 0, nebula_rotation_y ?? 0, nebula_rotation_z ?? 0,
+      explosion_distance ?? 50]);
 
   saveDatabase();
 }
@@ -276,12 +323,26 @@ function saveAll(data) {
   try {
     // 更新设置
     if (data.settings) {
-      const { title, bg_music, total_steps, final_message } = data.settings;
+      const {
+        title,
+        bg_music,
+        total_steps,
+        final_message,
+        nebula_rotation_x,
+        nebula_rotation_y,
+        nebula_rotation_z,
+        explosion_distance
+      } = data.settings;
       db.run(`
         UPDATE settings
-        SET title = ?, bg_music = ?, total_steps = ?, final_message = ?, updated_at = CURRENT_TIMESTAMP
+        SET title = ?, bg_music = ?, total_steps = ?, final_message = ?,
+            nebula_rotation_x = ?, nebula_rotation_y = ?, nebula_rotation_z = ?,
+            explosion_distance = ?,
+            updated_at = CURRENT_TIMESTAMP
         WHERE id = 1
-      `, [title, bg_music, total_steps, final_message]);
+      `, [title, bg_music, total_steps, final_message,
+          nebula_rotation_x ?? 0, nebula_rotation_y ?? 0, nebula_rotation_z ?? 0,
+          explosion_distance ?? 50]);
     }
 
     // 更新回忆

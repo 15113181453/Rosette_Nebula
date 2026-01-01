@@ -21,7 +21,8 @@ function HologramFrame() {
   const {
     memories,
     currentMemoryIndex,
-    isWarping
+    isWarping,
+    hasArrivedAtMemory
   } = useMemoryStore()
 
   const currentMemory = memories[currentMemoryIndex]
@@ -124,8 +125,8 @@ function HologramFrame() {
     const time = state.clock.elapsedTime
     material.uniforms.uTime.value = time
 
-    // 透明度动画
-    const targetOpacity = (!isWarping && currentMemory?.image_data) ? 0.9 : 0
+    // 透明度动画 - 只有到达后且不在跃迁中才显示
+    const targetOpacity = (!isWarping && hasArrivedAtMemory && currentMemory?.image_data) ? 0.9 : 0
     material.uniforms.uOpacity.value = THREE.MathUtils.lerp(
       material.uniforms.uOpacity.value,
       targetOpacity,

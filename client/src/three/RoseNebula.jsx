@@ -24,13 +24,20 @@ const CHARGING_DURATION = 3  // 蓄力持续时间（秒）
 
 function RoseNebula() {
   const meshRef = useRef()
+  const groupRef = useRef()
   const phase = useMemoryStore(state => state.phase)
+  const settings = useMemoryStore(state => state.settings)
   const isCharging = useMemoryStore(state => state.isCharging)
   const isExploding = useMemoryStore(state => state.isExploding)
   const setChargingProgress = useMemoryStore(state => state.setChargingProgress)
   const completeCharging = useMemoryStore(state => state.completeCharging)
   const setExplosionProgress = useMemoryStore(state => state.setExplosionProgress)
   const completeExplosion = useMemoryStore(state => state.completeExplosion)
+
+  // 从设置中获取旋转角度（度转弧度）
+  const rotationX = (settings.nebula_rotation_x ?? 0) * Math.PI / 180
+  const rotationY = (settings.nebula_rotation_y ?? 0) * Math.PI / 180
+  const rotationZ = (settings.nebula_rotation_z ?? 0) * Math.PI / 180
 
   // 蓄力状态
   const chargingRef = useRef({
@@ -94,6 +101,25 @@ function RoseNebula() {
         varying vec3 vColor;
         varying float vDistance;
         varying float vChargingProgress;
+        varying float vRandomPhase;
+
+        // 简化的噪声函数
+        float hash(vec3 p) {
+          p = fract(p * 0.3183099 + 0.1);
+          p *= 17.0;
+          return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+        }
+
+        float noise(vec3 p) {
+          vec3 i = floor(p);
+          vec3 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x),
+                mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+            mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+                mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+        }
 
         void main() {
           vColor = color;
@@ -103,8 +129,27 @@ function RoseNebula() {
           float originalDistance = length(position.xy);
           vDistance = originalDistance;
 
+          // 基于位置的随机相位（用于闪烁）
+          vRandomPhase = hash(position * 100.0) * 6.28318;
+
+          // 动态位置噪动 - 模拟引力漂浮感
+          vec3 animatedPos = position;
+          float noiseScale = 0.15;  // 噪动幅度
+          float noiseFreq = 0.3;    // 噪动频率
+          float timeScale = 0.2;    // 时间缩放（慢速）
+
+          // 使用 3D 噪声产生平滑的位置偏移
+          vec3 noiseInput = position * noiseFreq + vec3(uTime * timeScale);
+          float nx = noise(noiseInput) * 2.0 - 1.0;
+          float ny = noise(noiseInput + vec3(100.0)) * 2.0 - 1.0;
+          float nz = noise(noiseInput + vec3(200.0)) * 2.0 - 1.0;
+
+          // 外围粒子噪动更大，核心粒子更稳定
+          float distanceFactor = smoothstep(0.0, 10.0, originalDistance);
+          animatedPos += vec3(nx, ny, nz) * noiseScale * (0.3 + distanceFactor * 0.7);
+
           // 蓄力时收缩效果：外围粒子向核心收缩
-          vec3 contractedPos = position;
+          vec3 contractedPos = animatedPos;
           if (uChargingProgress > 0.0) {
             // 收缩强度随距离增加（外围收缩更多）
             float contractStrength = smoothstep(0.0, 15.0, originalDistance);
@@ -112,7 +157,7 @@ function RoseNebula() {
             vec3 toCenter = -normalize(position + vec3(0.001));
             // 收缩距离
             float contractDist = contractStrength * (1.0 - uContractFactor) * originalDistance * 0.8;
-            contractedPos = position + toCenter * contractDist;
+            contractedPos = animatedPos + toCenter * contractDist;
           }
 
           // 呼吸律动（蓄力时加速）
@@ -138,6 +183,7 @@ function RoseNebula() {
         varying vec3 vColor;
         varying float vDistance;
         varying float vChargingProgress;
+        varying float vRandomPhase;
 
         void main() {
           vec2 center = gl_PointCoord - 0.5;
@@ -151,9 +197,11 @@ function RoseNebula() {
           float glowBoost = 1.0 + uChargingProgress * 3.0;
           float glow = exp(-dist * 3.0) * uGlowIntensity * glowBoost;
 
-          // 闪烁（蓄力时加速）
+          // 真实星空闪烁 - 使用随机相位产生不同步的明暗变化
           float flickerSpeed = 2.0 + uChargingProgress * 5.0;
-          float flicker = 0.9 + 0.1 * sin(uTime * flickerSpeed + vDistance * 10.0);
+          float slowTwinkle = sin(uTime * 0.5 + vRandomPhase) * 0.15;  // 慢速大幅度
+          float fastTwinkle = sin(uTime * flickerSpeed + vRandomPhase * 2.0) * 0.05;  // 快速小幅度
+          float flicker = 0.85 + slowTwinkle + fastTwinkle;
 
           // 颜色变化：蓄力时从原色渐变到白色
           // 核心区域先变白，外围后变白
@@ -307,7 +355,9 @@ function RoseNebula() {
   })
 
   return (
-    <points ref={meshRef} geometry={geometry} material={material} />
+    <group ref={groupRef} rotation={[rotationX, rotationY, rotationZ]}>
+      <points ref={meshRef} geometry={geometry} material={material} />
+    </group>
   )
 }
 

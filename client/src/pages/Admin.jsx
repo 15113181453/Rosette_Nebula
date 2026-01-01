@@ -182,6 +182,54 @@ function Admin() {
             <label>回忆数量</label>
             <span className="memory-count">{memories.length} 条</span>
           </div>
+
+          <h2 style={{ marginTop: '2rem' }}>星云角度设置</h2>
+
+          <div className="form-group">
+            <label>X轴旋转 (度)</label>
+            <input
+              type="number"
+              value={settings.nebula_rotation_x ?? 0}
+              onChange={(e) => updateSettings({ nebula_rotation_x: parseFloat(e.target.value) || 0 })}
+              step="5"
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Y轴旋转 (度)</label>
+            <input
+              type="number"
+              value={settings.nebula_rotation_y ?? 0}
+              onChange={(e) => updateSettings({ nebula_rotation_y: parseFloat(e.target.value) || 0 })}
+              step="5"
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Z轴旋转 (度)</label>
+            <input
+              type="number"
+              value={settings.nebula_rotation_z ?? 0}
+              onChange={(e) => updateSettings({ nebula_rotation_z: parseFloat(e.target.value) || 0 })}
+              step="5"
+            />
+          </div>
+
+          <h2 style={{ marginTop: '2rem' }}>视觉微调</h2>
+
+          <div className="form-group">
+            <label>爆炸距离: {settings.explosion_distance ?? 50}</label>
+            <input
+              type="range"
+              min="20"
+              max="100"
+              step="5"
+              value={settings.explosion_distance ?? 50}
+              onChange={(e) => updateSettings({ explosion_distance: parseFloat(e.target.value) })}
+              style={{ width: '100%' }}
+            />
+            <small style={{ color: '#888' }}>控制超新星爆炸时相机拉远的距离</small>
+          </div>
         </aside>
 
         {/* 右侧：回忆列表 */}

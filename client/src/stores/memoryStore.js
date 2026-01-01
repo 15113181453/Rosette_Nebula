@@ -29,7 +29,11 @@ export const useMemoryStore = create((set, get) => ({
     title: '我们的回忆',
     bg_music: '',
     total_steps: 5,
-    final_message: '感谢你陪我走过这段旅程'
+    final_message: '感谢你陪我走过这段旅程',
+    nebula_rotation_x: 0,
+    nebula_rotation_y: 0,
+    nebula_rotation_z: 0,
+    explosion_distance: 50
   },
   memories: [],
   isLoading: true,

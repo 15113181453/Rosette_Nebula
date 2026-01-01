@@ -6,6 +6,7 @@
  * 2. Warp Effect（FOV 变化）
  * 3. 悬停时的 Floating 微动
  * 4. 平滑过渡动画
+ * 5. 超新星爆炸前的 Dolly Zoom 拉远效果
  */
 
 import { useRef, useMemo, useEffect } from 'react'
@@ -23,9 +24,11 @@ function CameraController() {
     currentMemoryIndex,
     isWarping,
     isJourneyActive,
+    isCharging,
     completeWarp,
     setPhase,
-    setArrivedAtMemory
+    setArrivedAtMemory,
+    settings
   } = useMemoryStore()
 
   // 状态引用
@@ -34,6 +37,7 @@ function CameraController() {
     targetProgress: 0,     // 目标进度
     floatTime: 0,          // 悬浮时间
     isAnimating: false,
+    isPullingBack: false,  // 是否正在拉远
     initialPosition: new THREE.Vector3(0, 0, 30)
   })
 
@@ -89,6 +93,36 @@ function CameraController() {
     }
   }, [phase, setPhase, setArrivedAtMemory])
 
+  // 处理超新星蓄力阶段 - Dolly Zoom 拉远
+  useEffect(() => {
+    if (isCharging && !stateRef.current.isPullingBack) {
+      stateRef.current.isPullingBack = true
+
+      // 获取配置的爆炸距离
+      const explosionDistance = settings.explosion_distance ?? 50
+
+      // Dolly Zoom 效果：相机拉远 + FOV 变化
+      const timeline = gsap.timeline()
+
+      // 相机拉远到配置的距离
+      timeline.to(camera.position, {
+        z: explosionDistance,
+        x: 0,
+        y: 0,
+        duration: 2.5,
+        ease: 'power2.inOut'
+      }, 0)
+
+      // 同时调整 FOV 产生 Dolly Zoom 效果
+      timeline.to(camera, {
+        fov: 45,  // 缩小 FOV 保持主体大小
+        duration: 2.5,
+        ease: 'power2.inOut',
+        onUpdate: () => camera.updateProjectionMatrix()
+      }, 0)
+    }
+  }, [isCharging, camera, settings.explosion_distance])
+
   // 处理 Warp 跃迁
   useEffect(() => {
     if (isWarping && currentMemoryIndex >= 0 && currentMemoryIndex < memoryStops.length) {
@@ -134,6 +168,9 @@ function CameraController() {
         Math.cos(time * 0.15) * 1,
         30 + Math.sin(time * 0.2) * 0.5
       )
+      camera.lookAt(0, 0, 0)
+    } else if (phase === PHASES.SUPERNOVA) {
+      // 超新星阶段：相机保持看向中心
       camera.lookAt(0, 0, 0)
     } else if (phase === PHASES.FINALE) {
       // 落幕：相机缓慢后退

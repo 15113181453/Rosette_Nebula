@@ -4,8 +4,8 @@
  * 整合所有3D元素：
  * 1. 星空背景
  * 2. 玫瑰星云
- * 3. 相机控制
- * 4. 全息投影
+ * 3. 锚点恒星和光束连线
+ * 4. 相机控制
  * 5. 后处理效果
  */
 
@@ -14,8 +14,8 @@ import { useFrame } from '@react-three/fiber'
 import { useMemoryStore, PHASES } from '../stores/memoryStore'
 import Starfield from './Starfield'
 import RoseNebula from './RoseNebula'
+import AnchorStars from './AnchorStars'
 import CameraController from './CameraController'
-import HologramFrame from './HologramFrame'
 import PostEffects from './PostEffects'
 
 function Scene() {
@@ -50,10 +50,10 @@ function Scene() {
 
         {/* 玫瑰星云 - 阶段2开始显示 */}
         {phase !== PHASES.VOID && <RoseNebula />}
-
-        {/* 全息投影框 - 阶段3显示 */}
-        {phase === PHASES.JOURNEY && <HologramFrame />}
       </group>
+
+      {/* 锚点恒星和光束连线 - 阶段3显示 */}
+      {phase === PHASES.JOURNEY && <AnchorStars />}
 
       {/* 相机控制器 */}
       <CameraController />
