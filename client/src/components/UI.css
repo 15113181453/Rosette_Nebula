@@ -1,0 +1,298 @@
+/* UI 叠加层样式 */
+
+.ui-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+}
+
+.ui-overlay > * {
+  pointer-events: auto;
+}
+
+/* 加载状态 */
+.ui-overlay.loading {
+  background: #000;
+  pointer-events: auto;
+}
+
+.ui-overlay .spinner {
+  width: 50px;
+  height: 50px;
+  border: 3px solid rgba(255, 105, 180, 0.3);
+  border-top-color: #ff69b4;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.ui-overlay.loading p {
+  margin-top: 20px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 阶段1: 星海凝视 UI */
+.void-ui {
+  text-align: center;
+}
+
+.title {
+  font-size: 48px;
+  font-weight: 300;
+  color: #fff;
+  text-shadow: 0 0 30px rgba(255, 105, 180, 0.5);
+  margin-bottom: 50px;
+  letter-spacing: 8px;
+}
+
+.start-btn {
+  position: relative;
+  padding: 18px 50px;
+  background: transparent;
+  border: 2px solid rgba(255, 105, 180, 0.5);
+  color: #fff;
+  font-size: 18px;
+  letter-spacing: 4px;
+  border-radius: 50px;
+  overflow: hidden;
+  transition: all 0.4s ease;
+}
+
+.start-btn:hover {
+  border-color: #ff69b4;
+  transform: scale(1.05);
+}
+
+.start-btn .btn-text {
+  position: relative;
+  z-index: 1;
+}
+
+.start-btn .btn-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: radial-gradient(circle, rgba(255, 105, 180, 0.4) 0%, transparent 70%);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: all 0.4s ease;
+}
+
+.start-btn:hover .btn-glow {
+  width: 300px;
+  height: 300px;
+}
+
+/* 阶段3: 回忆内容 UI */
+.memory-ui {
+  position: absolute;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  max-width: 600px;
+  width: 90%;
+}
+
+.memory-content {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 30px;
+  margin-bottom: 30px;
+  border: 1px solid rgba(255, 105, 180, 0.3);
+}
+
+.memory-content.layout-left {
+  text-align: left;
+}
+
+.memory-content.layout-right {
+  text-align: right;
+}
+
+.memory-content.layout-center {
+  text-align: center;
+}
+
+.memory-image {
+  margin-bottom: 20px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.memory-image img {
+  max-width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+}
+
+.memory-description {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 16px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.continue-btn {
+  padding: 15px 40px;
+  background: linear-gradient(135deg, rgba(255, 105, 180, 0.3) 0%, rgba(255, 20, 147, 0.3) 100%);
+  border: 1px solid rgba(255, 105, 180, 0.5);
+  color: #fff;
+  font-size: 16px;
+  letter-spacing: 2px;
+  border-radius: 30px;
+  transition: all 0.3s ease;
+}
+
+.continue-btn:hover {
+  background: linear-gradient(135deg, rgba(255, 105, 180, 0.5) 0%, rgba(255, 20, 147, 0.5) 100%);
+  transform: translateY(-2px);
+}
+
+.progress-indicator {
+  margin-top: 20px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+}
+
+/* 阶段4后: 最终寄语 */
+.finale-ui {
+  text-align: center;
+}
+
+.final-message {
+  font-size: 24px;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.8;
+  max-width: 600px;
+  text-shadow: 0 0 20px rgba(255, 105, 180, 0.3);
+  margin-bottom: 50px;
+  white-space: pre-wrap;
+}
+
+.restart-btn {
+  padding: 12px 30px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  border-radius: 25px;
+  transition: all 0.3s ease;
+}
+
+.restart-btn:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
+
+/* 音频控制按钮 */
+.audio-btn {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 50px;
+  height: 50px;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.audio-btn:hover {
+  background: rgba(0, 0, 0, 0.7);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* 管理入口 */
+.admin-link {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  text-decoration: none;
+  opacity: 0.3;
+  transition: all 0.3s ease;
+}
+
+.admin-link:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+/* 动画 */
+.fade-in {
+  animation: fadeIn 1s ease forwards;
+}
+
+.slide-up {
+  animation: slideUp 0.8s ease forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* 响应式 */
+@media (max-width: 600px) {
+  .title {
+    font-size: 32px;
+    letter-spacing: 4px;
+  }
+
+  .start-btn {
+    padding: 15px 35px;
+    font-size: 16px;
+  }
+
+  .memory-ui {
+    bottom: 50px;
+  }
+
+  .memory-content {
+    padding: 20px;
+  }
+
+  .final-message {
+    font-size: 18px;
+    padding: 0 20px;
+  }
+}

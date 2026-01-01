@@ -1,0 +1,224 @@
+/* 回忆项样式 */
+
+.memory-item {
+  display: flex;
+  align-items: stretch;
+  gap: 15px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  padding: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.memory-item:hover {
+  border-color: rgba(255, 105, 180, 0.3);
+}
+
+.memory-item.dragging {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* 拖拽手柄 */
+.drag-handle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  cursor: grab;
+  color: rgba(255, 255, 255, 0.4);
+  user-select: none;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.handle-icon {
+  font-size: 18px;
+  letter-spacing: 2px;
+}
+
+.item-index {
+  font-size: 12px;
+  margin-top: 5px;
+  color: rgba(255, 105, 180, 0.7);
+}
+
+/* 图片区域 */
+.image-section {
+  width: 200px;
+  flex-shrink: 0;
+}
+
+.image-preview {
+  position: relative;
+  width: 100%;
+  height: 150px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.remove-image-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.image-preview:hover .remove-image-btn {
+  opacity: 1;
+}
+
+.remove-image-btn:hover {
+  background: rgba(231, 76, 60, 0.8);
+}
+
+/* 图片上传 */
+.image-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 150px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 2px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.image-upload:hover {
+  border-color: rgba(255, 105, 180, 0.5);
+  background: rgba(255, 105, 180, 0.1);
+}
+
+.image-upload input {
+  display: none;
+}
+
+.upload-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 13px;
+}
+
+.upload-icon {
+  font-size: 24px;
+}
+
+.uploading {
+  color: #ff69b4;
+  font-size: 13px;
+}
+
+/* 内容区域 */
+.content-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.content-section textarea {
+  flex: 1;
+  width: 100%;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  resize: none;
+  transition: border-color 0.3s ease;
+}
+
+.content-section textarea:focus {
+  border-color: rgba(255, 105, 180, 0.5);
+  outline: none;
+}
+
+.content-section textarea::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+/* 布局选择 */
+.layout-select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.layout-select label {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.layout-select select {
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.layout-select select:focus {
+  border-color: rgba(255, 105, 180, 0.5);
+  outline: none;
+}
+
+/* 删除按钮 */
+.delete-btn {
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 18px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  align-self: flex-start;
+}
+
+.delete-btn:hover {
+  background: rgba(231, 76, 60, 0.2);
+  color: #e74c3c;
+}
+
+/* 响应式 */
+@media (max-width: 600px) {
+  .memory-item {
+    flex-wrap: wrap;
+  }
+
+  .image-section {
+    width: 100%;
+  }
+
+  .image-preview,
+  .image-upload {
+    height: 200px;
+  }
+}
